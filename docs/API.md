@@ -76,7 +76,7 @@ assert_eq!(a.level, RiskLevel::Medium);
 
 ```toml
 [dependencies]
-security-rust = "4.0.0"
+security-rust = "5.0.2"
 ```
 
 ### 快速开始
@@ -456,4 +456,4 @@ monorepo 里的深层相对路径（`from '../../../shared/domain'`）会命中�
 
 ## 性能
 
-每个检测器都以静态表 `static PATTERNS: LazyLock<Vec<Regex>>` 持有自己的正则，在进程内首次使用时编译一次，此后每次调用直接复用，不再产生编译开销。全量 32 个检测器的一次扫描在数十微秒量级，成本随检测器数量与输入长度增长；具体数值取决于硬件与负载，建议在自己的机器上实测。适合高吞吐量场景（API 网关、日志管道）。
+每个检测器都以静态表 `static PATTERNS / STRONG_PATTERNS / WEAK_PATTERNS: LazyLock<Regex>` 持有自己的正则，在进程内首次使用时编译一次，此后每次调用直接复用，不再产生编译开销。全量 32 个检测器的一次扫描在数十微秒量级，成本随检测器数量与输入长度增长；具体数值取决于硬件与负载，建议在自己的机器上实测。适合高吞吐量场景（API 网关、日志管道）。

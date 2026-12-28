@@ -9,6 +9,8 @@ use crate::{AttackCategory, DetectionResult, Detector, Severity, regex_detect};
 //
 //   1. 重复的 Transfer-Encoding 头 —— 取第一个还是最后一个，解析器之间不一致。
 //      `\s*` 让头名与冒号之间夹空白的形态也进重复判定。
+//      同一头块内两个头之间可以隔着别的头（`(?:[^\r\n]+\r\n)*`），但不能跨空行
+//      —— 空行是头块终止符，之后的内容属于正文，不算重复头。
 //   2. 头名与冒号之间夹空白 —— RFC 7230 §3.2.4 明确禁止，正常客户端不会发，
 //      宽松解析器却照收并当作 chunked，这正是绕过前面这条的手法。
 //
@@ -21,8 +23,10 @@ use crate::{AttackCategory, DetectionResult, Detector, Severity, regex_detect};
 // `(?i)` 为两条分支所共有，提到最前——它的作用域是整条模式（含 `|` 之后的全部分支），
 // 与逐条编译时每条各自带 `(?i)` 等价。
 static PATTERNS: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)Transfer-Encoding\s*:.*\r\n.*Transfer-Encoding\s*:|Transfer-Encoding\s+:")
-        .unwrap()
+    Regex::new(
+        r"(?i)Transfer-Encoding\s*:[^\r\n]*\r\n(?:[^\r\n]+\r\n)*[ \t]*Transfer-Encoding\s*:|Transfer-Encoding\s+:",
+    )
+    .unwrap()
 });
 
 pub struct RequestSmugglingDetector;
@@ -72,6 +76,13 @@ mod tests {
         // 头名与冒号之间夹空白：两个解析器取不同分支，同样要报（旧正则漏报）
         assert_detected("Transfer-Encoding : chunked\r\nTransfer-Encoding : identity");
         assert_detected("Transfer-Encoding : chunked\r\nTransfer-Encoding: identity");
+        // 两个重复头之间隔着别的头（同一头块内）仍是重复头
+        assert_detected(
+            "Transfer-Encoding: chunked\r\nHost: example.com\r\nTransfer-Encoding: identity",
+        );
+        assert_detected(
+            "Transfer-Encoding: chunked\r\nHost: example.com\r\nX-A: 1\r\nTransfer-Encoding: identity",
+        );
     }
 
     #[test]
@@ -93,6 +104,8 @@ mod tests {
             "Transfer-Encoding:\tchunked",
             "transfer-encoding: CHUNKED",
             "POST /upload HTTP/1.1\r\nHost: example.com\r\nContent-Type: multipart/form-data; boundary=----x\r\nContent-Length: 1234\r\nTransfer-Encoding: chunked\r\n\r\n",
+            // 空行之后属于正文，不是头块里的重复头
+            "Transfer-Encoding: chunked\r\n\r\nTransfer-Encoding: identity",
         ] {
             assert_clean(input);
         }

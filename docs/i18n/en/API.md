@@ -72,7 +72,7 @@ The test is the **shape**, not the file name: for the same `../`, a single level
 
 ```toml
 [dependencies]
-security-rust = "4.0.0"
+security-rust = "5.0.2"
 ```
 
 ### Quick Start
@@ -532,4 +532,4 @@ A deep relative path in a monorepo (`from '../../../shared/domain'`) matches. It
 
 ## Performance
 
-Each detector keeps its patterns in a `static PATTERNS: LazyLock<Vec<Regex>>` table: every regex is compiled once, on first use within the process, and reused on every later call, so no compilation cost remains. A full scan with all 32 detectors takes tens of microseconds per invocation, and the cost grows with the number of detectors and the length of the input. Benchmark on your own hardware and workload for a real figure. Suitable for high-throughput scenarios (API gateways, log pipelines).
+Each detector keeps its patterns in a `static PATTERNS / STRONG_PATTERNS / WEAK_PATTERNS: LazyLock<Regex>` table: every regex is compiled once, on first use within the process, and reused on every later call, so no compilation cost remains. A full scan with all 32 detectors takes tens of microseconds per invocation, and the cost grows with the number of detectors and the length of the input. Benchmark on your own hardware and workload for a real figure. Suitable for high-throughput scenarios (API gateways, log pipelines).

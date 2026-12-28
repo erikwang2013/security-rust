@@ -127,7 +127,10 @@ mod tests {
             ("php -r 'system($_GET[\"cmd\"]);'", Severity::Critical),
             ("cmd.exe /c dir", Severity::Critical),
             ("powershell -Command Get-Process", Severity::Critical),
-            ("powershell.exe -EncodedCommand SQBuAHYAbwBrAGUAKAAp", Severity::Critical),
+            (
+                "powershell.exe -EncodedCommand SQBuAHYAbwBrAGUAKAAp",
+                Severity::Critical,
+            ),
             ("system(\"id\")", Severity::Critical),
             // 弱信号：运算符形态恢复检测，但降为 Low（不再单独触发拒绝）
             ("$(rm -rf /)", Severity::Low),

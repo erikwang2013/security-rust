@@ -70,7 +70,7 @@ El criterio es la **forma**, no el nombre del archivo: para un mismo `../`, un s
 
 ```toml
 [dependencies]
-security-rust = "4.0.0"
+security-rust = "5.0.2"
 ```
 
 ### Inicio rápido
@@ -246,4 +246,4 @@ Una ruta relativa profunda en un monorepo (`from '../../../shared/domain'`) coin
 
 ## Rendimiento
 
-Cada detector guarda sus patrones en una tabla estática `static PATTERNS: LazyLock<Vec<Regex>>`: cada expresión regular se compila una sola vez, en su primer uso dentro del proceso, y se reutiliza en cada llamada posterior, sin coste de compilación añadido. El escaneo completo con los 32 detectores tarda decenas de microsegundos por operación, y ese coste crece con el número de detectores y la longitud de la entrada. Mide el valor real en tu propio hardware y con tu carga de trabajo. Adecuado para escenarios de alto rendimiento (puertas de enlace de API, pipelines de logs).
+Cada detector guarda sus patrones en una tabla estática `static PATTERNS / STRONG_PATTERNS / WEAK_PATTERNS: LazyLock<Regex>`: cada expresión regular se compila una sola vez, en su primer uso dentro del proceso, y se reutiliza en cada llamada posterior, sin coste de compilación añadido. El escaneo completo con los 32 detectores tarda decenas de microsegundos por operación, y ese coste crece con el número de detectores y la longitud de la entrada. Mide el valor real en tu propio hardware y con tu carga de trabajo. Adecuado para escenarios de alto rendimiento (puertas de enlace de API, pipelines de logs).

@@ -116,12 +116,7 @@ mod tests {
     /// 散文里的负数与单元格里的公式字节同形，单条不足以拒绝。
     #[test]
     fn prefix_followed_by_content_is_low() {
-        for input in [
-            "-2+3",
-            "-2 degrees overnight",
-            "=1+1",
-            "+1 more item",
-        ] {
+        for input in ["-2+3", "-2 degrees overnight", "=1+1", "+1 more item"] {
             assert_hit_at(input, Severity::Low);
         }
     }

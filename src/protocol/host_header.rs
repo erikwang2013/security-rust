@@ -14,8 +14,11 @@ use crate::{AttackCategory, DetectionResult, Detector, Severity, regex_detect};
 // SP/HTAB，而 `\s` 还能吞掉 CRLF —— 那正是空行，头块的终止符。`Host: a\r\n\r\nHost: b`
 // 里第二个 Host 在头块**之外**（正文，或第二个请求行被截掉的粘贴内容），
 // 用 `\s*` 会把它当重复头，一粘贴就是 High(40) 到拒收线。
-static STRONG_PATTERNS: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(?i)(?:^|\r\n)[ \t]*Host:[^\r\n]*\r\n[ \t]*Host:").unwrap());
+// `(?:[^\r\n]+\r\n)*` 允许两个 Host 之间隔着同一头块内的其它头，但空行（`[^\r\n]+`
+// 匹配不了）仍然截断匹配。
+static STRONG_PATTERNS: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?i)(?:^|\r\n)[ \t]*Host:[^\r\n]*\r\n(?:[^\r\n]+\r\n)*[ \t]*Host:").unwrap()
+});
 
 // `X-Forwarded-Host` / `X-Original-URL` / `X-Rewrite-URL` 是攻击者覆盖主机判定、
 // 绕过前置访问控制的自定义头，但**出现**本身不是攻击——它们同样由代理自己加：
@@ -107,6 +110,9 @@ mod tests {
         // 折行（obs-fold）夹在中间也算相邻两行 —— SP 与 HTAB 都算
         assert_detected("GET / HTTP/1.1\r\nHost: a.com\r\n Host: evil.com");
         assert_detected("GET / HTTP/1.1\r\nHost: a.com\r\n\tHost: evil.com");
+        // 同一头块内隔着别的头仍是重复 Host
+        assert_detected("GET / HTTP/1.1\r\nHost: a.com\r\nUser-Agent: curl\r\nHost: evil.com");
+        assert_detected("GET / HTTP/1.1\r\nHost: a.com\r\nAccept: */*\r\nX-A: 1\r\nHost: evil.com");
     }
 
     /// 头块终止符（CRLFCRLF）不能当 obs-fold 跨过去：`Host: a.com\r\n\r\nHost: b.com`

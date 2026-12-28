@@ -13,8 +13,8 @@ use crate::{AttackCategory, DetectionResult, Detector, Severity};
 // 三条同档模式合成一条 alternation：一次 `find_iter` 扫完三条分支，而不是逐条
 // `find_iter` 各扫一遍。`(?i)` 为三条分支所共有，提到最前——它的作用域是整条模式
 // （含 `|` 之后的全部分支），与逐条编译时每条各自带 `(?i)` 等价。
-// 下面 `detect()` 里 `://` 前缀的跳过逻辑不变：它按「匹配起点前一个字节是不是 `:`」判，
-// 与模式怎么分组无关。
+// 下面 `detect()` 里 `://` 前缀的跳过逻辑只作用于弱档的 `//`：它按「匹配起点前一个
+// 字节是不是 `:`」判，与模式怎么分组无关。
 static STRONG_PATTERNS: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
         &[
@@ -56,7 +56,9 @@ impl Detector for OpenRedirectDetector {
                 let start = m.start();
                 // `//` 紧跟在 `:` 后面时属于更长的 URL，不是重定向目标：
                 // `http://www.w3.org/2000/svg` 的 `//` 是 scheme 的一部分。
-                if start > 0 && input.as_bytes()[start - 1] == b':' {
+                // 该跳过只针对弱档的 `//`，不能误伤强档（`Location:javascript:...`）。
+                if m.as_str().starts_with("//") && start > 0 && input.as_bytes()[start - 1] == b':'
+                {
                     continue;
                 }
                 return Some(DetectionResult {
@@ -110,6 +112,8 @@ mod tests {
     #[test]
     fn detects_javascript_uri() {
         assert_detected("javascript:alert(document.cookie)");
+        // 前面的冒号只用于跳过 `//` 弱档，不能把强档伪协议一并跳掉
+        assert_detected("Location:javascript:alert(1)");
     }
 
     #[test]

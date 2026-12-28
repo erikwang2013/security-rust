@@ -74,10 +74,8 @@ static STRONG_PATTERNS: LazyLock<Regex> = LazyLock::new(|| {
 /// 是否升级交给调用方按聚合分决定。
 /// 只有 1 条分支，仍收成单个 `Regex` 与强档同型 —— 调用点用
 /// `std::slice::from_ref` 包成单元素切片，少一层 `Vec` 间接。
-static WEAK_PATTERNS: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i:information_schema)")
-    .unwrap()
-});
+static WEAK_PATTERNS: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?i:information_schema)").unwrap());
 
 pub struct SqlInjectionDetector;
 

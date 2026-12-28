@@ -10,13 +10,8 @@ use std::sync::LazyLock;
 /// `find`，干净输入下 2 次全文扫描变 1 次。分支顺序 = 原 vec 顺序（同一位置上取最左
 /// 分支；与「按列表顺序取第一条命中的模式」相比偏移量可能不同，档位不变）。
 /// 各分支共同的 `(?i)` 提升为外层 `(?i:…)`，作用域正好覆盖全部 2 条分支。
-static STRONG_PATTERNS: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(concat!(
-        r"(?i:__schema\s*\{",
-        r"|__type\s*\{)",
-    ))
-    .unwrap()
-});
+static STRONG_PATTERNS: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(concat!(r"(?i:__schema\s*\{", r"|__type\s*\{)",)).unwrap());
 
 /// 弱信号：`__typename` 由 Apollo/Relay 客户端自动加进每条查询，是正常前端代码的
 /// 固定内容；5 层花括号与深层 JSON 配置形状完全相同。单条不拒绝。
@@ -98,12 +93,18 @@ mod tests {
     #[test]
     fn client_code_and_nested_json_are_not_high() {
         for (input, severity) in [
-            ("const key = data.__typename + \":\" + data.id;", Severity::Low),
+            (
+                "const key = data.__typename + \":\" + data.id;",
+                Severity::Low,
+            ),
             (
                 r#"{"response": {"data": {"user": {"profile": {"name": "Ada"}}}}}"#,
                 Severity::Low,
             ),
-            ("Apollo adds `__typename` to every selection set automatically.", Severity::Low),
+            (
+                "Apollo adds `__typename` to every selection set automatically.",
+                Severity::Low,
+            ),
         ] {
             assert_hit_at(input, severity);
         }

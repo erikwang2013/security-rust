@@ -38,8 +38,7 @@ static STRONG_PATTERNS: LazyLock<Regex> = LazyLock::new(|| {
 /// 弱信号：单级 `../` / `..\`——它既是一次穿透目录的 LFI 载荷，也是每一份源码里
 /// 的相对路径，两者字节相同（`?file=../wp-config.php` 与 `include_str!("../x")`），
 /// 无法用正则区分。报 Low：单条不足以拒绝，聚合分交给调用方。
-static WEAK_PATTERNS: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"\.\./|\.\.\\").unwrap());
+static WEAK_PATTERNS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\.\./|\.\.\\").unwrap());
 
 pub struct PathTraversalDetector;
 

@@ -64,17 +64,18 @@ impl Detector for DataLeakDetector {
     }
 
     fn detect(&self, input: &str) -> Option<DetectionResult> {
-        if let Some(m) = CC_PAN.find(input)
-            && luhn_valid(m.as_str())
-        {
-            return Some(DetectionResult {
-                attack_type: self.name().into(),
-                category: AttackCategory::File,
-                severity: Severity::Critical,
-                matched_pattern: m.as_str().to_string(),
-                offset: m.start(),
-                message: "Sensitive data leak detected (credit card)".into(),
-            });
+        // 首个候选 Luhn 不过时不能就此放弃：后面可能还有一张有效卡号
+        for m in CC_PAN.find_iter(input) {
+            if luhn_valid(m.as_str()) {
+                return Some(DetectionResult {
+                    attack_type: self.name().into(),
+                    category: AttackCategory::File,
+                    severity: Severity::Critical,
+                    matched_pattern: m.as_str().to_string(),
+                    offset: m.start(),
+                    message: "Sensitive data leak detected (credit card)".into(),
+                });
+            }
         }
         regex_detect(
             std::slice::from_ref(&*PATTERNS),
@@ -113,6 +114,12 @@ mod tests {
                 payload
             );
         }
+        // 第一个候选 Luhn 不通过，不能挡住后面的有效卡号
+        let r = DataLeakDetector
+            .detect("4111111111111112 4111111111111111")
+            .expect("valid PAN after invalid candidate must still be detected");
+        assert_eq!(r.matched_pattern, "4111111111111111");
+        assert_eq!(r.offset, 17);
     }
 
     #[test]

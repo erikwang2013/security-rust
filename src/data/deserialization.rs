@@ -33,9 +33,8 @@ static STRONG_PATTERNS: LazyLock<Regex> = LazyLock::new(|| {
 
 /// 弱信号：裸魔术方法名。它确实是反序列化 gadget 的标识，但单看只是一个词——
 /// 报 Low，单条不足以拒绝。四条分支的 flags 完全一致，提到最前面即可。
-static WEAK_PATTERNS: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)__wakeup|__destruct|__construct|__toString").unwrap()
-});
+static WEAK_PATTERNS: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?i)__wakeup|__destruct|__construct|__toString").unwrap());
 
 pub struct DeserializationDetector;
 

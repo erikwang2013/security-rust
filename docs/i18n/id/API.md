@@ -72,7 +72,7 @@ Kriterianya adalah **bentuk**, bukan nama berkas: untuk `../` yang sama, satu ti
 
 ```toml
 [dependencies]
-security-rust = "4.0.0"
+security-rust = "5.0.2"
 ```
 
 ### Mulai Cepat
@@ -250,4 +250,4 @@ Path relatif yang dalam di monorepo (`from '../../../shared/domain'`) akan terke
 
 ## Performa
 
-Pada build Release, setiap detektor menyimpan polanya dalam tabel statis `static PATTERNS: LazyLock<Vec<Regex>>`, sehingga setiap regex dikompilasi sekali saat pertama dipakai di dalam proses dan dipakai ulang pada setiap panggilan berikutnya tanpa biaya kompilasi lagi. Pemindaian penuh 32 detektor memakan waktu puluhan mikrodetik per kali, dan biaya ini tumbuh seiring jumlah detektor dan panjang input; ukur nilai sebenarnya di perangkat dan beban kerja Anda sendiri. Cocok untuk skenario throughput tinggi (gateway API, pipeline log).
+Pada build Release, setiap detektor menyimpan polanya dalam tabel statis `static PATTERNS / STRONG_PATTERNS / WEAK_PATTERNS: LazyLock<Regex>`, sehingga setiap regex dikompilasi sekali saat pertama dipakai di dalam proses dan dipakai ulang pada setiap panggilan berikutnya tanpa biaya kompilasi lagi. Pemindaian penuh 32 detektor memakan waktu puluhan mikrodetik per kali, dan biaya ini tumbuh seiring jumlah detektor dan panjang input; ukur nilai sebenarnya di perangkat dan beban kerja Anda sendiri. Cocok untuk skenario throughput tinggi (gateway API, pipeline log).

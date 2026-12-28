@@ -126,7 +126,10 @@ mod tests {
         for (input, severity) in [
             // 强信号：求值探针 / 定界符内的逃逸链，Critical
             ("{{7*7}}", Severity::Critical),
-            ("{{ ''.__class__.__mro__[1].__subclasses__() }}", Severity::Critical),
+            (
+                "{{ ''.__class__.__mro__[1].__subclasses__() }}",
+                Severity::Critical,
+            ),
             ("${7*7}", Severity::Critical),
             ("{% include '/etc/passwd' %}", Severity::Critical),
             ("{{config.__init__.__globals__}}", Severity::Critical),
@@ -266,8 +269,8 @@ mod tests {
             r##"<a href="#assign something">x</a>"##,
             r##"<a href="#assign">x</a>"##,
             "https://example.com/#assign-section",
-            "q?new=1",             // `?new` 后面不是 (
-            "{{ '7' }}",           // 带引号的数字，但没有运算
+            "q?new=1",              // `?new` 后面不是 (
+            "{{ '7' }}",            // 带引号的数字，但没有运算
             r#"{{ "hello" * 3 }}"#, // 运算符两侧没有数字对
             // 求值探针的边界：两侧都是**字面量数字**才报，标识符操作数不报。
             // `{{ 10 % 2 }}` 报 Critical 是已知上限（见文件头注释），不是待修的 bug。
@@ -303,4 +306,3 @@ mod tests {
         }
     }
 }
-

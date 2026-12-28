@@ -70,7 +70,7 @@ O critério é a **forma**, não o nome do arquivo: para o mesmo `../`, um únic
 
 ```toml
 [dependencies]
-security-rust = "4.0.0"
+security-rust = "5.0.2"
 ```
 
 ### Início Rápido
@@ -246,4 +246,4 @@ Um caminho relativo profundo em um monorepo (`from '../../../shared/domain'`) ca
 
 ## Desempenho
 
-Cada detector mantém seus padrões em uma tabela estática `static PATTERNS: LazyLock<Vec<Regex>>`: cada expressão regular é compilada uma única vez, no primeiro uso dentro do processo, e reutilizada a cada chamada seguinte, sem custo de compilação adicional. A varredura completa com os 32 detectores leva dezenas de microssegundos por varredura, e esse custo cresce com o número de detectores e o comprimento da entrada. Meça o valor real no seu próprio hardware e com a sua carga de trabalho. Adequado para cenários de alto throughput (gateways de API, pipelines de log).
+Cada detector mantém seus padrões em uma tabela estática `static PATTERNS / STRONG_PATTERNS / WEAK_PATTERNS: LazyLock<Regex>`: cada expressão regular é compilada uma única vez, no primeiro uso dentro do processo, e reutilizada a cada chamada seguinte, sem custo de compilação adicional. A varredura completa com os 32 detectores leva dezenas de microssegundos por varredura, e esse custo cresce com o número de detectores e o comprimento da entrada. Meça o valor real no seu próprio hardware e com a sua carga de trabalho. Adequado para cenários de alto throughput (gateways de API, pipelines de log).
